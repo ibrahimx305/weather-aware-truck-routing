@@ -1,0 +1,22 @@
+# Render blueprint: single web service.
+# Django serves the built React app + API on one URL. No manual secrets
+# required (all third-party APIs are free/keyless); Render auto-generates
+# DJANGO_SECRET_KEY via generateValue below.
+services:
+  - type: web
+    name: weather-aware-truck-routing
+    runtime: python
+    plan: free
+    buildCommand: >
+      cd frontend && npm install && npm run build &&
+      cd ../backend && pip install -r requirements.txt
+    startCommand: cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: NODE_VERSION
+        value: "24"
